@@ -115,9 +115,9 @@ controls.update();
 const pmrem = new THREE.PMREMGenerator(renderer);
 scene.environment = pmrem.fromScene(new RoomEnvironment(), 0.04).texture;
 
-const hemi = new THREE.HemisphereLight(0xfff6ea, 0xcfc0e0, 0.55);
+const hemi = new THREE.HemisphereLight(0xfff6ea, 0xcfc0e0, 0.3);
 scene.add(hemi);
-const sun = new THREE.DirectionalLight(0xffffff, 1.6);
+const sun = new THREE.DirectionalLight(0xffffff, 1.9);
 sun.position.set(2.5, 4.5, 3);
 sun.castShadow = true;
 sun.shadow.mapSize.set(2048, 2048);
@@ -232,7 +232,7 @@ loader.load('steampunk.glb', (gltf) => {
       o.frustumCulled = false;
       const mats = Array.isArray(o.material) ? o.material : [o.material];
       for (const m of mats) {
-        m.envMapIntensity = 0.65;
+        m.envMapIntensity = 0.4;
         if (m.name === 'BakedMaterial') {
           bakedMaterial = m;
           originalMap = m.map;
