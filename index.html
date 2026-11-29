@@ -1,0 +1,144 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<title>スチームパンク少女 3Dビューア</title>
+<style>
+  * { margin:0; padding:0; box-sizing:border-box; }
+  html, body { height:100%; }
+  body {
+    font-family: "Hiragino Maru Gothic ProN", "Hiragino Sans", sans-serif;
+    background: linear-gradient(180deg, #f7efe3 0%, #eee3f2 70%, #e2d4ec 100%);
+    color:#4a3a5c;
+    display:flex; flex-direction:column;
+    overflow:hidden;
+  }
+  header { padding: 14px 16px 4px; text-align:center; }
+  header h1 { font-size: 21px; letter-spacing: .04em; color:#6a4a8c; }
+  header p { font-size: 13px; color:#8a76a6; margin-top:2px; }
+  #stage { flex:1; position:relative; }
+  model-viewer { width:100%; height:100%; --poster-color: transparent; }
+  #loading {
+    position:absolute; inset:0; display:flex; flex-direction:column;
+    align-items:center; justify-content:center; gap:10px;
+    font-size:15px; color:#6a4a8c; pointer-events:none;
+  }
+  #bar { width:min(70vw, 280px); height:10px; border-radius:6px; background:#ffffffa8; overflow:hidden; }
+  #barfill { height:100%; width:0%; background:#b48cd8; border-radius:6px; transition:width .2s; }
+  .anims {
+    padding: 10px 12px 2px;
+    display:flex; gap:8px; justify-content:center; flex-wrap:wrap;
+  }
+  .anims button {
+    font-family:inherit; font-size:15px; font-weight:700;
+    padding: 10px 15px; border-radius:999px; border:2px solid #8a63b8;
+    background:#fff; color:#8a63b8; cursor:pointer;
+    box-shadow: 0 2px 6px rgba(106,74,140,.16);
+  }
+  .anims button.on { background:#8a63b8; color:#fff; }
+  footer {
+    padding: 8px 14px calc(12px + env(safe-area-inset-bottom));
+    display:flex; gap:10px; justify-content:center; flex-wrap:wrap;
+  }
+  footer button {
+    font-family:inherit; font-size:15px; font-weight:700;
+    padding: 11px 18px; border-radius: 999px; border: 2px solid #6a4a8c;
+    background:#fff; color:#6a4a8c; cursor:pointer;
+    box-shadow: 0 2px 6px rgba(106,74,140,.18);
+  }
+  footer button.on { background:#6a4a8c; color:#fff; }
+  .hint { text-align:center; font-size:12px; color:#9a88b5; padding-bottom:8px; }
+</style>
+<script type="module" src="https://cdn.jsdelivr.net/npm/@google/model-viewer@4.0.0/dist/model-viewer.min.js"></script>
+</head>
+<body>
+<header>
+  <h1>⚙ スチームパンク少女 3Dビューア ⚙</h1>
+  <p id="subtitle">下のボタンで動きを切り替えられます</p>
+</header>
+
+<div id="stage">
+  <model-viewer id="mv"
+    src="steampunk.glb?v=20261129-1"
+    animation-name="Idle"
+    autoplay
+    camera-controls
+    touch-action="pan-y"
+    shadow-intensity="0.9"
+    shadow-softness="0.6"
+    exposure="1.0"
+    environment-intensity="0.65"
+    camera-orbit="0deg 72deg 3.2m"
+    min-camera-orbit="auto auto 1.6m"
+    max-camera-orbit="auto auto 6m"
+    field-of-view="32deg"
+    alt="スチームパンク少女の3Dモデル">
+  </model-viewer>
+  <div id="loading">
+    <div>読み込み中…（16MBあります）</div>
+    <div id="bar"><div id="barfill"></div></div>
+    <div id="pct">0%</div>
+  </div>
+</div>
+
+<div class="anims" id="anims">
+  <button data-anim="Idle" class="on">🧍 待機</button>
+  <button data-anim="Walking">🚶 歩く</button>
+  <button data-anim="Running">🏃 走る</button>
+  <button data-anim="Regular_Jump">⬆ ジャンプ</button>
+  <button data-anim="Chair_Sit_Idle_F">🪑 椅子に座る</button>
+  <button data-anim="Sleep_Normally">😴 寝る</button>
+  <button data-anim="Wave_One_Hand">👋 手を振る</button>
+</div>
+
+<footer>
+  <button id="btnPlay" class="on">⏸ 止める</button>
+  <button id="btnSpin">🔄 自動で回す</button>
+</footer>
+<div class="hint">指でドラッグ＝回す ／ ピンチ＝拡大・縮小 ／ 2本指ドラッグ＝移動</div>
+
+<script>
+  const mv = document.getElementById('mv');
+  const loading = document.getElementById('loading');
+  const barfill = document.getElementById('barfill');
+  const pct = document.getElementById('pct');
+  const btnPlay = document.getElementById('btnPlay');
+  const btnSpin = document.getElementById('btnSpin');
+  const animBtns = [...document.querySelectorAll('#anims button')];
+
+  let playing = true;
+  let spin = false;
+
+  mv.addEventListener('progress', (e) => {
+    const p = Math.round((e.detail.totalProgress || 0) * 100);
+    barfill.style.width = p + '%';
+    pct.textContent = p + '%';
+  });
+  mv.addEventListener('load', () => { loading.style.display = 'none'; });
+  mv.addEventListener('error', () => { pct.textContent = '読み込みに失敗しました。通信環境の良い場所で開き直してください'; });
+
+  animBtns.forEach(b => b.addEventListener('click', () => {
+    animBtns.forEach(x => x.classList.toggle('on', x === b));
+    mv.animationName = b.dataset.anim;
+    mv.currentTime = 0;
+    mv.play();
+    playing = true;
+    btnPlay.textContent = '⏸ 止める';
+    btnPlay.classList.add('on');
+  }));
+
+  btnPlay.addEventListener('click', () => {
+    playing = !playing;
+    if (playing) { mv.play(); btnPlay.textContent = '⏸ 止める'; btnPlay.classList.add('on'); }
+    else { mv.pause(); btnPlay.textContent = '▶ 再生する'; btnPlay.classList.remove('on'); }
+  });
+
+  btnSpin.addEventListener('click', () => {
+    spin = !spin;
+    mv.autoRotate = spin;
+    btnSpin.classList.toggle('on', spin);
+  });
+</script>
+</body>
+</html>
