@@ -224,7 +224,7 @@ manager.onProgress = (url, loaded, total) => {
 };
 
 const loader = new GLTFLoader(manager);
-loader.load('steampunk.glb?v=20261201-3', (gltf) => {
+loader.load('steampunk.glb?v=20261201-4', (gltf) => {
   const model = gltf.scene;
   model.traverse((o) => {
     if (o.isMesh) {
