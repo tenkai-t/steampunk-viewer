@@ -75,7 +75,7 @@ const ANIMS = [
   { name: 'Idle_9',           label: '🧍 待機' },
   { name: 'Walking_Woman',    label: '🚶 歩く' },
   { name: 'Running',          label: '🏃 走る' },
-  { name: 'Happy_jump_f',     label: '⬆ ジャンプ' },
+  { name: 'Jump_Small',       label: '⬆ ジャンプ' },
   { name: 'Chair_Sit_Idle_F', label: '🪑 椅子に座る' },
   { name: 'Sleep_Normally',   label: '😴 寝る' },
   { name: 'Wave_One_Hand',    label: '👋 手を振る' },
@@ -224,7 +224,7 @@ manager.onProgress = (url, loaded, total) => {
 };
 
 const loader = new GLTFLoader(manager);
-loader.load('steampunk.glb', (gltf) => {
+loader.load('steampunk.glb?v=20261201-2', (gltf) => {
   const model = gltf.scene;
   model.traverse((o) => {
     if (o.isMesh) {
